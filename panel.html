@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { width: 700px; padding: 18px; font-family: system-ui, sans-serif; background: #18181b; color: #f4f4f5; }
+    .panel-card { background: #27272a; border: 1px solid rgba(255,255,255,0.05); border-radius: 12px; padding: 16px; margin-bottom: 14px; box-shadow: 0 6px 12px rgba(0,0,0,0.4); }
+    .top-card-header { display: flex; justify-content: space-between; margin-bottom: 16px; }
+    .brand { color: #ffffff; font-size: 20px; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; }
+    .site-url { font-size: 12px; color: #a1a1aa; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 450px; display: block; margin-top: 4px; }
+    .score-badge { display: flex; flex-direction: column; align-items: center; padding: 8px; border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; background: rgba(0,0,0,0.2); }
+    .score-value { width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: bold; color: #ffffff; border: 3px solid #3f3f46; transition: border-color 0.3s; }
+    .badge-label { font-size: 10px; color: #8b97ad; margin-top: 4px; font-weight: bold; text-transform: uppercase; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; overflow-x: auto; padding-bottom: 5px; }
+    .tab { padding: 8px 16px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.08); background: rgba(255,255,255,0.03); color: #94a1bb; font-size: 12px; font-weight: bold; cursor: pointer; transition: 0.2s; }
+    .tab.active { background: #ef4444; border-color: #ef4444; color: #ffffff; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+    .card-header { font-size: 16px; font-weight: bold; border-bottom: 1px solid rgba(255,255,255,0.06); padding-bottom: 10px; margin-bottom: 15px; }
+    .meta-row { margin-bottom: 10px; background: rgba(0,0,0,0.15); padding: 12px; border-radius: 8px; display: flex; align-items: center; gap: 8px; }
+    .meta-row span.svg-icon { display: flex; align-items: center; }
+    .meta-label { font-size: 10px; color: #7f8ca3; text-transform: uppercase; margin-bottom: 5px; display: block; font-weight: bold; }
+    .meta-value { font-size: 14px; color: #d3d9eb; word-break: break-all; font-family: monospace; width: 100%; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .heading-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; text-align: center; margin-bottom: 20px; }
+    .h-box { background: rgba(0,0,0,0.2); padding: 10px 5px; border-radius: 8px; }
+    .h-title { font-size: 11px; color: #7f8ca3; margin-bottom: 5px; font-weight: bold; }
+    .h-count { font-size: 18px; font-weight: bold; color: #fff; }
+    .h-list { display: flex; flex-direction: column; gap: 8px; max-height: 250px; overflow-y: auto; }
+    .h-item { background: rgba(255,255,255,0.05); padding: 10px; border-radius: 6px; font-size: 13px; display: flex; gap: 10px; align-items: center; cursor: pointer; transition: background 0.2s; }
+    .h-item:hover { background: rgba(239,68,68,0.15); border-left: 3px solid #ef4444; }
+    .h-tag { font-size: 11px; font-weight: bold; color: #a8b2ce; width: 25px; }
+    .img-stats { display: flex; gap: 10px; justify-content: flex-end; margin-bottom: 15px; font-size: 12px; font-weight: bold; }
+    .stat-badge { padding: 6px 10px; border-radius: 6px; background: rgba(255,255,255,0.1); }
+    .stat-badge.bad { color: #ff4444; background: rgba(255,68,68,0.1); }
+    .img-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; max-height: 300px; overflow-y: auto; padding-right: 5px; }
+    .img-wrapper { position: relative; display: inline-block; width: 100%; aspect-ratio: 1; }
+    .img-thumb { width: 100%; height: 100%; object-fit: cover; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); }
+    .btn-descargar { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: rgba(0,0,0,0.8); color: white; border: 1px solid #555; border-radius: 5px; padding: 6px; cursor: pointer; opacity: 0; transition: opacity 0.2s; display: flex; align-items: center; justify-content: center; }
+    .img-wrapper:hover .btn-descargar { opacity: 1; }
+    .btn-descargar:hover { background: #ef4444; border-color: #ef4444; }
+    #cargando { text-align: center; font-size: 16px; color: #ef4444; font-weight: bold; padding: 40px; display: block; }
+    #vistas { display: none; }
+    .footer { display: flex; justify-content: center; gap: 15px; margin-top: 20px; padding-top: 15px; border-top: 1px solid rgba(255,255,255,0.06); font-size: 12px; }
+    .footer a { color: #94a1bb; text-decoration: none; font-weight: bold; transition: color 0.2s; display: flex; align-items: center; gap: 5px; }
+    .footer a:hover { color: #ef4444; }
+    .adv-item { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 8px; font-size: 13px; }
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: #18181b; }
+    ::-webkit-scrollbar-thumb { background: #ef4444; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #dc2626; }
+  </style>
+</head>
+<body>
+  <div class="panel-card top-card">
+    <div class="top-card-header">
+      <div class="top-card-title">
+        <div class="brand">M-METRIX</div>
+        <div class="site-url" id="top-url">Inicializando...</div>
+      </div>
+      <div class="score-badge">
+        <div class="score-value" id="score-circle">--</div>
+        <div class="badge-label">Puntuación</div>
+      </div>
+    </div>
+
+    <div class="tabs" id="botones-pestanas" style="display:none;">
+      <button class="tab active" data-target="resumen">Resumen</button>
+      <button class="tab" data-target="titulos">Títulos</button>
+      <button class="tab" data-target="fotos">Imágenes</button>
+      <button class="tab" data-target="schema">Schema</button>
+      <button class="tab" data-target="social">Social</button>
+      <button class="tab" data-target="enlaces">Enlaces</button>
+      <button class="tab" data-target="avanzado">Avanzado</button>
+    </div>
+  </div>
+
+  <div id="cargando">Procesando las tripas de la web...</div>
+
+  <div id="vistas">
+    <div id="resumen" class="tab-pane active panel-card">
+      <div class="card-header">Información Meta</div>
+      <div id="meta-content"></div>
+    </div>
+    <div id="titulos" class="tab-pane panel-card">
+      <div class="card-header">Estructura de Encabezados</div>
+      <div id="heading-content"></div>
+    </div>
+    <div id="fotos" class="tab-pane panel-card">
+      <div class="card-header">Análisis de Imágenes</div>
+      <div id="images-content"></div>
+    </div>
+    <div id="schema" class="tab-pane panel-card">
+      <div class="card-header">Datos Estructurados (Schema)</div>
+      <div id="schema-content"></div>
+    </div>
+    <div id="social" class="tab-pane panel-card">
+      <div class="card-header">Etiquetas Sociales</div>
+      <div id="social-content"></div>
+    </div>
+    <div id="enlaces" class="tab-pane panel-card">
+      <div class="card-header">Resumen de Enlaces</div>
+      <div id="links-content"></div>
+    </div>
+    <div id="avanzado" class="tab-pane panel-card">
+      <div class="card-header">Análisis SEO Avanzado</div>
+      <div id="advance-content"></div>
+    </div>
+  </div>
+
+  <div class="footer" id="footer" style="display:none;">
+    <a href="https://mmirandamartinez.com/" target="_blank">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+      Mi Web
+    </a>
+    <a href="https://github.com/mmirandamartinez/m-metrix" target="_blank">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path></svg>
+      GitHub
+    </a>
+    <a href="https://github.com/mmirandamartinez/m-metrix/issues" target="_blank">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="6" width="8" height="14" rx="4"></rect><path d="M12 2v4"></path><path d="M6 10h2"></path><path d="M16 10h2"></path><path d="M6 14h2"></path><path d="M16 14h2"></path><path d="M6 18h2"></path><path d="M16 18h2"></path></svg>
+      Reportar Bug
+    </a>
+  </div>
+
+  <script src="panel.js"></script>
+</body>
+</html>
